@@ -1,4 +1,3 @@
-
 import 'package:json_annotation/json_annotation.dart';
 
 part 'project.g.dart';
@@ -10,16 +9,18 @@ class Project {
     required this.title,
     required this.description,
     required this.techStack,
+    required this.year,
     required this.projectUrl,
     this.projectImageUrl = '',
   });
 
   @JsonKey(includeToJson: false)
-  final String? id;
+  final int? id;
 
   final String title;
   final String description;
   final String techStack;
+  final int year;
   final String projectUrl;
 
   @JsonKey(defaultValue: '')

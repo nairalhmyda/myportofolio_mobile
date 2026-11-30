@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/item_homepage.dart';
 
@@ -15,14 +15,7 @@ class ItemCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(
-              content: Text('Kamu telah menekan tombol ${item.name}!'),
-            ));
-          onPressed();
-        },
+        onTap: onPressed,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -33,7 +26,10 @@ class ItemCard extends StatelessWidget {
               Text(
                 item.name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),

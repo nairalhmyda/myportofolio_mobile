@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/project.dart';
@@ -20,6 +20,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   String _title = '';
   String _description = '';
   String _techStack = '';
+  String _year = '';
   String _projectUrl = '';
   String _projectImageUrl = '';
   bool _isSubmitting = false;
@@ -39,17 +40,18 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate() || _isSubmitting) return;
 
-    final allowed = await ensureLoggedIn(context);
-    if (!allowed || !mounted) return;
-    final token = context.read<AuthState>().token;
-    if (token == null) return;
-
     setState(() => _isSubmitting = true);
     try {
+      final allowed = await ensureLoggedIn(context);
+      if (!allowed || !mounted) return;
+      final token = context.read<AuthState>().token;
+      if (token == null) return;
+
       final project = Project(
         title: _title.trim(),
         description: _description.trim(),
         techStack: _techStack.trim(),
+        year: int.parse(_year.trim(), radix: 10),
         projectUrl: _projectUrl.trim(),
         projectImageUrl: _projectImageUrl.trim(),
       );
@@ -83,7 +85,9 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         await ensureLoggedIn(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan proyek (HTTP ${error.statusCode}).')),
+          SnackBar(
+            content: Text('Gagal menyimpan proyek (HTTP ${error.statusCode}).'),
+          ),
         );
       }
     } catch (_) {
@@ -110,7 +114,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
             children: [
               TextFormField(
                 decoration: const InputDecoration(
-                  labelText: 'Title', border: OutlineInputBorder(),
+                  labelText: 'Title',
+                  border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _title = value,
                 validator: (value) => value == null || value.trim().isEmpty
@@ -121,7 +126,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               TextFormField(
                 maxLines: 4,
                 decoration: const InputDecoration(
-                  labelText: 'Description', border: OutlineInputBorder(),
+                  labelText: 'Description',
+                  border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _description = value,
                 validator: (value) => value == null || value.trim().isEmpty
@@ -131,7 +137,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               const SizedBox(height: 12),
               TextFormField(
                 decoration: const InputDecoration(
-                  labelText: 'Tech Stack', border: OutlineInputBorder(),
+                  labelText: 'Tech Stack',
+                  border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _techStack = value,
                 validator: (value) => value == null || value.trim().isEmpty
@@ -140,9 +147,26 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               const SizedBox(height: 12),
               TextFormField(
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Year',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) => _year = value,
+                validator: (value) {
+                  final year = int.tryParse(value?.trim() ?? '', radix: 10);
+                  if (year == null || year < 0) {
+                    return 'Tahun wajib berupa bilangan bulat nonnegatif.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
                 keyboardType: TextInputType.url,
                 decoration: const InputDecoration(
-                  labelText: 'Project URL', border: OutlineInputBorder(),
+                  labelText: 'Project URL',
+                  border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _projectUrl = value,
                 validator: (value) => _validateUrl(value),
@@ -162,7 +186,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                 onPressed: _isSubmitting ? null : _submit,
                 child: _isSubmitting
                     ? const SizedBox(
-                        height: 20, width: 20,
+                        height: 20,
+                        width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Text('Simpan ke Django'),

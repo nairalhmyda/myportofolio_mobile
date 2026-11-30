@@ -1,7 +1,7 @@
-
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+
 import '../config.dart';
 import '../models/project.dart';
 
@@ -18,10 +18,8 @@ class ApiException implements Exception {
 
 // Menghubungkan aplikasi Flutter dengan REST API Django.
 class ApiClient {
-  ApiClient({
-    http.Client? client,
-    this.baseUrl = apiBaseUrl,
-  }) : _client = client ?? http.Client();
+  ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
@@ -32,9 +30,7 @@ class ApiClient {
   Future<List<Project>> getProjects() async {
     final response = await _client.get(
       _uri('/api/v1/projects/'),
-      headers: const {
-        'Accept': 'application/json',
-      },
+      headers: const {'Accept': 'application/json'},
     );
 
     _ensureSuccess(response);
@@ -42,11 +38,7 @@ class ApiClient {
     final decoded = jsonDecode(response.body) as List<dynamic>;
 
     return decoded
-        .map(
-          (item) => Project.fromJson(
-            item as Map<String, dynamic>,
-          ),
-        )
+        .map((item) => Project.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
@@ -67,47 +59,34 @@ class ApiClient {
 
     _ensureSuccess(response);
 
-    final decoded =
-        jsonDecode(response.body) as Map<String, dynamic>;
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
     return Project.fromJson(decoded);
   }
 
   // 3. Login dan mengambil token dari Django.
-  Future<String> obtainToken(
-    String username,
-    String password,
-  ) async {
+  Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
       headers: const {
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
       },
-      body: jsonEncode({
-        'username': username,
-        'password': password,
-      }),
+      body: jsonEncode({'username': username, 'password': password}),
     );
 
     _ensureSuccess(response);
 
-    final decoded =
-        jsonDecode(response.body) as Map<String, dynamic>;
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
     return decoded['token'] as String;
   }
 
   // 4. Logout dengan menghapus token di backend.
-  Future<void> logout({
-    required String token,
-  }) async {
+  Future<void> logout({required String token}) async {
     final response = await _client.post(
       _uri('/api/v1/auth/logout/'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      },
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     _ensureSuccess(response);
@@ -115,14 +94,10 @@ class ApiClient {
 
   // Memeriksa apakah request HTTP berhasil.
   void _ensureSuccess(http.Response response) {
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return;
     }
 
-    throw ApiException(
-      response.statusCode,
-      response.body,
-    );
+    throw ApiException(response.statusCode, response.body);
   }
 }

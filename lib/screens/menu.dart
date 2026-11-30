@@ -1,11 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import 'project_list_page.dart';
-import '../widgets/info_card.dart';
-import '../widgets/project_card.dart';
 import '../models/item_homepage.dart';
-import 'project_form.dart';
+import '../services/auth_state.dart';
+import '../widgets/auth_guard.dart';
+import '../widgets/info_card.dart';
+import '../widgets/left_drawer.dart';
+import '../widgets/project_card.dart';
 import 'experience_form.dart';
+import 'project_form.dart';
+import 'project_list_page.dart';
 
 class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key});
@@ -14,33 +18,74 @@ class MyHomePage extends StatelessWidget {
   final String nama = "Naira Al Humayda";
   final String kelas = "PBP E";
 
-  static const items = [
-    ItemHomepage(
-      'Lihat Proyek',
-      Icons.folder,
-      Color(0xFF1D4ED8),
-      MenuAction.viewProjects,
-    ),
-    ItemHomepage(
-      'Tambah Proyek',
-      Icons.add_circle,
-      Color(0xFF166534),
-      MenuAction.addProject,
-    ),
-    ItemHomepage('Logout', Icons.logout, Color(0xFFB91C1C), MenuAction.logout),
-    ItemHomepage(
-      'Tambah Pengalaman',
-      Icons.work_outline,
-      Colors.deepPurple,
-      MenuAction.addExperience,
-    ),
-  ];
+  Future<void> _open(BuildContext context, MenuAction action) async {
+    switch (action) {
+      case MenuAction.viewProjects:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const ProjectListPage()),
+        );
+      case MenuAction.addProject:
+        final allowed = await ensureLoggedIn(context);
+        if (!context.mounted || !allowed) return;
+        await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const ProjectFormPage()),
+        );
+      case MenuAction.addExperience:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
+        );
+      case MenuAction.login:
+        await ensureLoggedIn(context);
+      case MenuAction.logout:
+        await context.read<AuthState>().logout();
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('Kamu telah logout.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold menyediakan struktur visual dasar halaman (AppBar, Body, SnackBar).
+    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final columns = MediaQuery.sizeOf(context).width < 440 ? 2 : 3;
+    final menuCardHeight = 66.0 + MediaQuery.textScalerOf(context).scale(60);
+    final items = [
+      const ItemHomepage(
+        'Lihat Proyek',
+        Icons.folder,
+        Color(0xFF1D4ED8),
+        MenuAction.viewProjects,
+      ),
+      const ItemHomepage(
+        'Tambah Proyek',
+        Icons.add_circle,
+        Color(0xFF166534),
+        MenuAction.addProject,
+      ),
+      if (isLoggedIn)
+        const ItemHomepage(
+          'Logout',
+          Icons.logout,
+          Color(0xFFB91C1C),
+          MenuAction.logout,
+        )
+      else
+        const ItemHomepage(
+          'Login',
+          Icons.login,
+          Color(0xFF475569),
+          MenuAction.login,
+        ),
+      const ItemHomepage(
+        'Tambah Pengalaman',
+        Icons.work_outline,
+        Colors.deepPurple,
+        MenuAction.addExperience,
+      ),
+    ];
+
     return Scaffold(
-      // AppBar menampilkan bar bagian atas halaman aplikasi.
       appBar: AppBar(
         title: const Text(
           'MyPortfolio',
@@ -48,77 +93,46 @@ class MyHomePage extends StatelessWidget {
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
-      // Body halaman utama dengan padding di sekelilingnya.
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+      drawer: const LeftDrawer(currentPage: DrawerDestination.home),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            // Baris horizontal untuk menampilkan 3 InfoCard secara sejajar.
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                InfoCard(title: 'NPM', content: npm),
-                InfoCard(title: 'Name', content: nama),
-                InfoCard(title: 'Class', content: kelas),
+                Expanded(
+                  child: InfoCard(title: 'NPM', content: npm),
+                ),
+                Expanded(
+                  child: InfoCard(title: 'Name', content: nama),
+                ),
+                Expanded(
+                  child: InfoCard(title: 'Class', content: kelas),
+                ),
               ],
             ),
-
-            const SizedBox(height: 16.0),
-
-            // Bagian tengah: pesan sambutan dan kisi tombol menu portofolio.
-            Center(
-              child: Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 16.0),
-                    child: Text(
-                      'Selamat datang di MyPortfolio Mobile!',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18.0,
-                      ),
-                    ),
-                  ),
-
-                  // GridView menampilkan kartu tombol dalam tata letak kisi 3 kolom.
-                  GridView.count(
-                    primary: true,
-                    padding: const EdgeInsets.all(20),
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    crossAxisCount: 3,
-                    // shrinkWrap agar ukuran kisi menyesuaikan tinggi konten anak.
-                    shrinkWrap: true,
-                    children: items.map((ItemHomepage item) {
-                      return ItemCard(
-                        item,
-                        onPressed: () {
-                          if (item.action == MenuAction.viewProjects) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const ProjectListPage(),
-                              ),
-                            );
-                          } else if (item.action == MenuAction.addProject) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const ProjectFormPage(),
-                              ),
-                            );
-                          } else if (item.action == MenuAction.addExperience) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const ExperienceFormPage(),
-                              ),
-                            );
-                          }
-                        },
-                      );
-                    }).toList(),
-                  ),
-                ],
+            const SizedBox(height: 32),
+            const Text(
+              'Selamat datang di MyPortfolio Mobile!',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            GridView(
+              primary: false,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: menuCardHeight,
               ),
+              children: [
+                for (final item in items)
+                  ItemCard(item, onPressed: () => _open(context, item.action)),
+              ],
             ),
           ],
         ),

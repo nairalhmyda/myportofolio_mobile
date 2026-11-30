@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../screens/experience_form.dart';
@@ -15,7 +15,10 @@ class LeftDrawer extends StatelessWidget {
 
   final DrawerDestination currentPage;
 
-  Future<void> _open(BuildContext context, DrawerDestination destination) async {
+  Future<void> _open(
+    BuildContext context,
+    DrawerDestination destination,
+  ) async {
     // Buka login sebelum menutup drawer agar BuildContext masih valid.
     if (destination == DrawerDestination.project) {
       final allowed = await ensureLoggedIn(context);
@@ -45,19 +48,14 @@ class LeftDrawer extends StatelessWidget {
     final navigator = Navigator.of(context);
     final auth = context.read<AuthState>();
     navigator.pop(); // Tutup drawer sebelum request.
-    try {
-      await auth.logout();
-    } catch (_) {
-      // Meskipun request jaringan gagal, AuthState menghapus token lokal.
-    }
+    await auth.logout();
     if (!navigator.mounted) return;
     // Pengguna tidak boleh tertinggal di formulir yang membutuhkan login.
     if (currentPage != DrawerDestination.home) {
       navigator.popUntil((route) => route.isFirst);
     }
-    ScaffoldMessenger.of(navigator.context).showSnackBar(
-      const SnackBar(content: Text('Kamu telah logout.')),
-    );
+    ScaffoldMessenger.of(navigator.context)
+        .showSnackBar(const SnackBar(content: Text('Kamu telah logout.')));
   }
 
   @override
