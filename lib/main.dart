@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/menu.dart';
@@ -19,9 +19,7 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: apiClient),
-        ChangeNotifierProvider<AuthState>(
-          create: (_) => AuthState(apiClient),
-        ),
+        ChangeNotifierProvider<AuthState>(create: (_) => AuthState(apiClient)),
       ],
       child: MaterialApp(
         title: 'MyPortfolio',

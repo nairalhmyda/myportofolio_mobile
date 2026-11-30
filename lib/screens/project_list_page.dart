@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -43,24 +42,16 @@ class _ProjectListPageState extends State<ProjectListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar Proyek'),
-      ),
+      appBar: AppBar(title: const Text('Daftar Proyek')),
 
-      drawer: const LeftDrawer(
-        currentPage: DrawerDestination.projects,
-      ),
+      drawer: const LeftDrawer(currentPage: DrawerDestination.projects),
 
       body: FutureBuilder<List<Project>>(
         future: _projectsFuture,
         builder: (context, snapshot) {
-
           // 1. Ketika data masih diambil dari Django.
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           // 2. Ketika permintaan API gagal.
@@ -98,9 +89,7 @@ class _ProjectListPageState extends State<ProjectListPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: const [
                   SizedBox(height: 150),
-                  Center(
-                    child: Text('Belum ada proyek.'),
-                  ),
+                  Center(child: Text('Belum ada proyek.')),
                 ],
               ),
             );
@@ -122,8 +111,7 @@ class _ProjectListPageState extends State<ProjectListPage> {
                     leading: const Icon(Icons.folder),
                     title: Text(project.title),
                     subtitle: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(project.techStack),
                         Text(
@@ -133,15 +121,11 @@ class _ProjectListPageState extends State<ProjectListPage> {
                         ),
                       ],
                     ),
-                    trailing: const Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              ProjectDetailScreen(project: project),
+                          builder: (_) => ProjectDetailScreen(project: project),
                         ),
                       );
                     },
