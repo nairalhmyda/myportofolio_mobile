@@ -2,25 +2,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../screens/experience_form.dart';
+import '../screens/experience_list_page.dart';
 import '../screens/login_screen.dart';
 import '../screens/project_form.dart';
 import '../screens/project_list_page.dart';
 import '../services/auth_state.dart';
 import 'auth_guard.dart';
 
-enum DrawerDestination { home, projects, project, experience }
+enum DrawerDestination { home, projects, project, experiences, experience }
 
 class LeftDrawer extends StatelessWidget {
-  const LeftDrawer({super.key, required this.currentPage});
+  const LeftDrawer({
+    super.key,
+    required this.currentPage,
+    this.onExperienceChanged,
+  });
 
   final DrawerDestination currentPage;
+  final Future<void> Function()? onExperienceChanged;
 
   Future<void> _open(
     BuildContext context,
     DrawerDestination destination,
   ) async {
     // Buka login sebelum menutup drawer agar BuildContext masih valid.
-    if (destination == DrawerDestination.project) {
+    if (destination == DrawerDestination.project ||
+        destination == DrawerDestination.experience) {
       final allowed = await ensureLoggedIn(context);
       if (!allowed || !context.mounted) return;
     }
@@ -30,18 +37,35 @@ class LeftDrawer extends StatelessWidget {
     navigator.pop(); // Tutup drawer.
     if (currentPage == destination) return;
 
-    if (destination == DrawerDestination.home) {
-      navigator.popUntil((route) => route.isFirst);
-      return;
+    switch (destination) {
+      case DrawerDestination.home:
+        navigator.popUntil((route) => route.isFirst);
+      case DrawerDestination.projects:
+        await navigator.push<void>(
+          MaterialPageRoute(builder: (_) => const ProjectListPage()),
+        );
+      case DrawerDestination.project:
+        await navigator.push<bool>(
+          MaterialPageRoute(builder: (_) => const ProjectFormPage()),
+        );
+      case DrawerDestination.experiences:
+        await navigator.push<void>(
+          MaterialPageRoute(builder: (_) => const ExperienceListPage()),
+        );
+      case DrawerDestination.experience:
+        final saved = await navigator.push<bool>(
+          MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
+        );
+        if (saved != true || !navigator.mounted) return;
+        final refresh = onExperienceChanged;
+        if (refresh != null) {
+          await refresh();
+        } else {
+          await navigator.push<void>(
+            MaterialPageRoute(builder: (_) => const ExperienceListPage()),
+          );
+        }
     }
-
-    final Widget target = switch (destination) {
-      DrawerDestination.projects => const ProjectListPage(),
-      DrawerDestination.project => const ProjectFormPage(),
-      DrawerDestination.experience => const ExperienceFormPage(),
-      DrawerDestination.home => const SizedBox.shrink(),
-    };
-    navigator.push(MaterialPageRoute<void>(builder: (_) => target));
   }
 
   Future<void> _logout(BuildContext context) async {
@@ -90,7 +114,12 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.work_outline),
-            title: const Text('Add Experience'),
+            title: const Text('Lihat Pengalaman'),
+            onTap: () => _open(context, DrawerDestination.experiences),
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline),
+            title: const Text('Tambah Pengalaman'),
             onTap: () => _open(context, DrawerDestination.experience),
           ),
           if (!isLoggedIn)

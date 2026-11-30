@@ -8,6 +8,7 @@ import '../widgets/info_card.dart';
 import '../widgets/left_drawer.dart';
 import '../widgets/project_card.dart';
 import 'experience_form.dart';
+import 'experience_list_page.dart';
 import 'project_form.dart';
 import 'project_list_page.dart';
 
@@ -30,10 +31,21 @@ class MyHomePage extends StatelessWidget {
         await Navigator.of(context).push<bool>(
           MaterialPageRoute(builder: (_) => const ProjectFormPage()),
         );
-      case MenuAction.addExperience:
+      case MenuAction.viewExperiences:
         await Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const ExperienceListPage()),
+        );
+      case MenuAction.addExperience:
+        final allowed = await ensureLoggedIn(context);
+        if (!context.mounted || !allowed) return;
+        final saved = await Navigator.of(context).push<bool>(
           MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
         );
+        if (saved == true && context.mounted) {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const ExperienceListPage()),
+          );
+        }
       case MenuAction.login:
         await ensureLoggedIn(context);
       case MenuAction.logout:
@@ -63,6 +75,18 @@ class MyHomePage extends StatelessWidget {
         Color(0xFF166534),
         MenuAction.addProject,
       ),
+      const ItemHomepage(
+        'Lihat Pengalaman',
+        Icons.work_outline,
+        Colors.deepPurple,
+        MenuAction.viewExperiences,
+      ),
+      const ItemHomepage(
+        'Tambah Pengalaman',
+        Icons.add_circle_outline,
+        Color(0xFF5B21B6),
+        MenuAction.addExperience,
+      ),
       if (isLoggedIn)
         const ItemHomepage(
           'Logout',
@@ -77,12 +101,6 @@ class MyHomePage extends StatelessWidget {
           Color(0xFF475569),
           MenuAction.login,
         ),
-      const ItemHomepage(
-        'Tambah Pengalaman',
-        Icons.work_outline,
-        Colors.deepPurple,
-        MenuAction.addExperience,
-      ),
     ];
 
     return Scaffold(
